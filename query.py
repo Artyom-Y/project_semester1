@@ -1,8 +1,8 @@
 from sqlalchemy import URL, create_engine, text
-import tomllib
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy import or_, asc, desc, func
+import tomllib
 from product import Product
-from sqlalchemy import or_, asc, desc,func
 
 # get server configuration from config.toml and load it
 with open("config.toml", "rb") as f:
@@ -31,7 +31,7 @@ def column_values(connection, columns):
     """
     list of column names (strings) -> list of lists of values of given columns
     Return a list where each element is a list,
-    consisting of all values from a table's column 
+    consisting of all values from a table's column
     (defined either by table column's name or a query).
 
     :param connection: SQLAlchemy _engine.Connection object
@@ -47,47 +47,47 @@ def column_values(connection, columns):
         result.append(column_values.scalars().all())
     return result
 
+
 def just_execute(connection, query):
-    '''
+    """
     query string -> list of lists of columns of output table
     General purpose function for executing queries and returning lists with column values.
     In your query string use should use _table_ keyword if you want this
     function to automatically replace it with table name provided in config.toml
-    
+
     :param connection: SQLAlchemy _engine.Connection object
     :param query: string with SQL query
-    '''
+    """
     query = query.replace("_table_", table)
     cursor = connection.execute(text(query))
-    rows = cursor.all() #function works with any amount of columns in the output table
-    return list(map(list, zip(*rows))) 
+    rows = cursor.all()  # function works with any amount of columns in the output table
+    return list(map(list, zip(*rows)))
 
 
 # Following creates an engine
 def get_engine(url_object=url_object):
     return create_engine(url_object)
+
+
 engine = get_engine()
 # The following lines are to create a session
-Session=sessionmaker(bind=engine)
-session=Session()
+Session = sessionmaker(bind=engine)
+session = Session()
 # The following function will apply filtering, sorting and searching and paginates the result
 
 from sqlalchemy import or_, asc, desc
 
+
 def get_products_paginated(page=1, search_key=None, category=None, sort=None):
     offset = (page - 1) * 20
 
-
-    query = (session.query(Product))
+    query = session.query(Product)
 
     # --- Search ---
     if search_key:
         pattern = f"%{search_key}%"
         query = query.filter(
-            or_(
-                Product.product_name.ilike(pattern),
-                Product.brand.ilike(pattern)
-            )
+            or_(Product.product_name.ilike(pattern), Product.brand.ilike(pattern))
         )
 
     # --- Category filter ---
