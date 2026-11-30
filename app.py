@@ -1,9 +1,8 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request  # run requirements.txt first
 from math import ceil
 import query
 from query import *
 import dashboard_query as dq
-
 
 app = Flask(__name__)
 
@@ -15,6 +14,7 @@ connection = query.get_connection()
 @app.route("/")
 def index():
     return render_template("base.html")
+
 
 @app.route("/products")
 def get_products_page():
@@ -28,10 +28,7 @@ def get_products_page():
         page = 1
 
     products, total = get_products_paginated(
-        page=page,
-        search_key=search_key,
-        category=category,
-        sort=sort_by
+        page=page, search_key=search_key, category=category, sort=sort_by
     )
 
     total_pages = max(1, ceil(total / 20))
@@ -44,9 +41,8 @@ def get_products_page():
         total_pages=total_pages,
         current_category=category,
         current_sort=sort_by,
-        current_search=search_key
+        current_search=search_key,
     )
-
 
 
 @app.route("/dashboard")
@@ -81,9 +77,8 @@ def get_dashboard_page():
         canv3_x=review_ratios[0],
         canv3_y=review_ratios[1],
         best_brands=top_brands,
-        country_info=country_stats
+        country_info=country_stats,
     )
-
 
 
 # The following lines are there so that flask reboots after
